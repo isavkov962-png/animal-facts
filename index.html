@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800;900&family=Baloo+2:wght@400;600;800&display=swap');
+
+:root {
+  --bg: #0d1b2a;
+  --card: #162032;
+  --accent1: #ff6b35;
+  --accent2: #ffd166;
+  --accent3: #06d6a0;
+  --accent4: #118ab2;
+  --accent5: #ef476f;
+  --text: #f0f4f8;
+  --muted: #8a9bb0;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  background: var(--bg);
+  font-family: 'Nunito', sans-serif;
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image:
+    radial-gradient(1px 1px at 10% 15%, rgba(255,255,255,0.4) 0%, transparent 100%),
+    radial-gradient(1px 1px at 30% 60%, rgba(255,255,255,0.3) 0%, transparent 100%),
+    radial-gradient(1px 1px at 55% 25%, rgba(255,255,255,0.5) 0%, transparent 100%),
+    radial-gradient(1px 1px at 75% 80%, rgba(255,255,255,0.3) 0%, transparent 100%),
+    radial-gradient(1px 1px at 90% 40%, rgba(255,255,255,0.4) 0%, transparent 100%);
+  pointer-events: none;
+  z-index: 0;
+}
+.app {
+  position: relative;
+  z-index: 1;
+  max-width: 700px;
+  margin: 0 auto;
+  padding: 24px 16px 40px;
+}
+header { text-align: center; margin-bottom: 22px; animation: dropIn 0.6s ease both; }
+.header-emoji { font-size: 3.2rem; display: block; margin-bottom: 4px; animation: bounce 2.2s infinite ease-in-out; }
+@keyframes bounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
+h1 { font-family:'Baloo 2',cursive; font-size:1.9rem; font-weight:800; color:var(--accent2); text-shadow:0 2px 12px rgba(255,209,102,0.3); line-height:1.1; }
+.tagline { font-size:0.88rem; color:var(--muted); margin-top:4px; }
+
+.cats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  justify-content: center;
+  margin-bottom: 18px;
+  animation: dropIn 0.6s 0.1s ease both;
+}
+.cat-btn {
+  background: var(--card);
+  border: 2px solid transparent;
+  border-radius: 50px;
+  padding: 6px 14px;
+  font-family: 'Nunito', sans-serif;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--muted);
+  cursor: pointer;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+.cat-btn:hover { transform: scale(1.05); }
+.cat-btn.active { color:#fff; transform:scale(1.05); }
+.cat-btn[data-cat="all"].active    { border-color:var(--accent2); background:rgba(255,209,102,0.15); color:var(--accent2); }
+.cat-btn[data-cat="ocean"].active  { border-color:var(--accent4); background:rgba(17,138,178,0.15); color:var(--accent4); }
+.cat-btn[data-cat="jungle"].active { border-color:var(--accent3); background:rgba(6,214,160,0.15); color:var(--accent3); }
+.cat-btn[data-cat="savanna"].active{ border-color:var(--accent1); background:rgba(255,107,53,0.15); color:var(--accent1); }
+.cat-btn[data-cat="sky"].active    { border-color:#a78bfa; background:rgba(167,139,250,0.15); color:#a78bfa; }
+.cat-btn[data-cat="arctic"].active { border-color:#7dd3fc; background:rgba(125,211,252,0.15); color:#7dd3fc; }
+.cat-btn[data-cat="bugs"].active   { border-color:#fb923c; background:rgba(251,146,60,0.15); color:#fb923c; }
+.cat-btn[data-cat="dino"].active   { border-color:#f472b6; background:rgba(244,114,182,0.15); color:#f472b6; }
+
+.score-bar { text-align:center; margin-bottom:14px; font-size:0.85rem; color:var(--muted); animation:dropIn 0.5s 0.15s ease both; }
+.score-val { color:var(--accent2); font-weight:900; font-size:1.1rem; }
+
+.card-wrap { position:relative; margin-bottom:18px; animation:dropIn 0.5s 0.2s ease both; }
+.fact-card {
+  background: var(--card);
+  border-radius: 20px;
+  padding: 26px 22px;
+  border: 2px solid rgba(255,255,255,0.06);
+  position: relative;
+  overflow: hidden;
+  min-height: 190px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.fact-card::before {
+  content:'';
+  position:absolute;
+  top:-40px; right:-40px;
+  width:120px; height:120px;
+  border-radius:50%;
+  opacity:0.08;
+}
+.card-ocean::before  { background:var(--accent4); }
+.card-jungle::before { background:var(--accent3); }
+.card-savanna::before{ background:var(--accent1); }
+.card-sky::before    { background:#a78bfa; }
+.card-arctic::before { background:#7dd3fc; }
+.card-bugs::before   { background:#fb923c; }
+.card-dino::before   { background:#f472b6; }
+
+.animal-emoji { font-size:3.8rem; display:block; text-align:center; margin-bottom:12px; animation:popIn 0.4s ease both; }
+@keyframes popIn { from{transform:scale(0.5) rotate(-10deg);opacity:0} to{transform:scale(1) rotate(0);opacity:1} }
+.animal-name { font-family:'Baloo 2',cursive; font-size:1.45rem; font-weight:800; text-align:center; margin-bottom:10px; }
+.card-ocean  .animal-name { color:var(--accent4); }
+.card-jungle .animal-name { color:var(--accent3); }
+.card-savanna .animal-name { color:var(--accent1); }
+.card-sky    .animal-name { color:#a78bfa; }
+.card-arctic .animal-name { color:#7dd3fc; }
+.card-bugs   .animal-name { color:#fb923c; }
+.card-dino   .animal-name { color:#f472b6; }
+
+.fact-text { font-size:1rem; line-height:1.65; text-align:center; color:var(--text); }
+.wow-badge {
+  display:inline-block;
+  background:var(--accent2);
+  color:#1a1200;
+  font-size:0.68rem;
+  font-weight:900;
+  padding:3px 10px;
+  border-radius:50px;
+  margin-bottom:9px;
+  letter-spacing:0.08em;
+  text-transform:uppercase;
+}
+.stats-row { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:14px; }
+.stat-chip {
+  background:rgba(255,255,255,0.05);
+  border:1px solid rgba(255,255,255,0.1);
+  border-radius:10px;
+  padding:5px 11px;
+  font-size:0.76rem;
+  color:var(--muted);
+  text-align:center;
+}
+.stat-chip strong { display:block; font-size:0.95rem; font-weight:800; color:var(--text); }
+.fact-counter { position:absolute; top:13px; right:16px; font-size:0.7rem; font-weight:700; color:var(--muted); font-family:monospace; }
+
+.btn-row { display:flex; gap:10px; justify-content:center; margin-top:18px; flex-wrap:wrap; animation:dropIn 0.5s 0.3s ease both; }
+.btn-next {
+  background:linear-gradient(135deg,var(--accent1),var(--accent5));
+  color:#fff;
+  border:none;
+  border-radius:50px;
+  padding:13px 34px;
+  font-family:'Baloo 2',cursive;
+  font-size:1.05rem;
+  font-weight:800;
+  cursor:pointer;
+  transition:transform 0.15s, box-shadow 0.15s;
+  box-shadow:0 4px 20px rgba(255,107,53,0.35);
+}
+.btn-next:hover { transform:translateY(-3px) scale(1.03); box-shadow:0 8px 28px rgba(255,107,53,0.5); }
+.btn-next:active { transform:scale(0.97); }
+.btn-quiz {
+  background:rgba(255,209,102,0.12);
+  color:var(--accent2);
+  border:2px solid var(--accent2);
+  border-radius:50px;
+  padding:11px 22px;
+  font-family:'Baloo 2',cursive;
+  font-size:0.98rem;
+  font-weight:700;
+  cursor:pointer;
+  transition:all 0.2s;
+}
+.btn-quiz:hover { background:rgba(255,209,102,0.2); transform:translateY(-2px); }
+
+.quiz-panel {
+  background:var(--card);
+  border-radius:20px;
+  padding:22px;
+  border:2px solid var(--accent2);
+  margin-top:18px;
+  display:none;
+  animation:dropIn 0.4s ease both;
+}
+.quiz-panel.open { display:block; }
+.quiz-q { font-family:'Baloo 2',cursive; font-size:1.05rem; font-weight:700; color:var(--accent2); margin-bottom:13px; text-align:center; }
+.quiz-options { display:grid; grid-template-columns:1fr 1fr; gap:9px; }
+.opt-btn {
+  background:rgba(255,255,255,0.05);
+  border:2px solid rgba(255,255,255,0.1);
+  border-radius:12px;
+  padding:11px 9px;
+  font-family:'Nunito',sans-serif;
+  font-size:0.88rem;
+  font-weight:700;
+  color:var(--text);
+  cursor:pointer;
+  transition:all 0.2s;
+  text-align:center;
+}
+.opt-btn:hover:not(:disabled) { border-color:var(--accent2); background:rgba(255,209,102,0.1); transform:scale(1.02); }
+.opt-btn.correct { border-color:var(--accent3); background:rgba(6,214,160,0.15); color:var(--accent3); }
+.opt-btn.wrong   { border-color:var(--accent5); background:rgba(239,71,111,0.15); color:var(--accent5); }
+.quiz-result {
+  text-align:center;
+  font-size:1.05rem;
+  font-weight:800;
+  margin-top:13px;
+  padding:10px;
+  border-radius:10px;
+  display:none;
+}
+
+.progress-bar {
+  height: 4px;
+  background: rgba(255,255,255,0.08);
+  border-radius: 4px;
+  margin-bottom: 16px;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent1), var(--accent2));
+  border-radius: 4px;
+  transition: width 0.4s ease;
+}
+
+@keyframes dropIn { from{opacity:0;transform:translateY(-16px)} to{opacity:1;transform:translateY(0)} }
+.card-enter { animation: cardEnter 0.4s ease both; }
+@keyframes cardEnter { from{opacity:0;transform:translateY(20px) scale(0.96)} to{opacity:1;transform:translateY(0) scale(1)} }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <span class="header-emoji">🦁</span>
+    <h1>Світ тварин</h1>
+    <div class="tagline">50 дивовижних фактів про наших сусідів по планеті</div>
+  </header>
+
+  <div class="cats">
+    <button class="cat-btn active" data-cat="all">🌟 Усі</button>
+    <button class="cat-btn" data-cat="ocean">🌊 Океан</button>
+    <button class="cat-btn" data-cat="jungle">🌿 Джунглі</button>
+    <button class="cat-btn" data-cat="savanna">🦁 Савана</button>
+    <button class="cat-btn" data-cat="sky">🦅 Небо</button>
+    <button class="cat-btn" data-cat="arctic">❄️ Арктика</button>
+    <button class="cat-btn" data-cat="bugs">🐛 Комахи</button>
+    <button class="cat-btn" data-cat="dino">🦕 Динозаври</button>
+  </div>
+
+  <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+  <div class="score-bar">Вивчено фактів: <span class="score-val" id="score">0</span> з 50</div>
+
+  <div class="card-wrap">
+    <div class="fact-card" id="factCard">
+      <div class="fact-counter" id="counter">1 / ?</div>
+      <span class="animal-emoji" id="emoji">🐋</span>
+      <div style="text-align:center"><span class="wow-badge" id="badge">ВАУ-ФАКТ</span></div>
+      <div class="animal-name" id="animalName">Завантажуємо...</div>
+      <div class="fact-text" id="factText">Натисни кнопку і дізнайся щось неймовірне!</div>
+      <div class="stats-row" id="statsRow"></div>
+    </div>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn-next" id="btnNext">Наступний факт ✨</button>
+    <button class="btn-quiz" id="btnQuiz">Перевір себе! 🎯</button>
+  </div>
+
+  <div class="quiz-panel" id="quizPanel">
+    <div class="quiz-q" id="quizQ"></div>
+    <div class="quiz-options" id="quizOpts"></div>
+    <div class="quiz-result" id="quizResult"></div>
+  </div>
+</div>
+
+<script>
+const facts = [
+  // ОКЕАН (10)
+  { emoji:"🐋", name:"Синій кит", cat:"ocean", badge:"НАЙБІЛЬШИЙ", cardClass:"card-ocean",
+    text:"Синій кит — найбільша тварина, яка будь-коли жила на Землі. Його серце розміром з маленький автомобіль, а крик голосніший за реактивний літак!",
+    stats:[{l:"Довжина",v:"до 30 м"},{l:"Вага",v:"150 т"},{l:"Серце",v:"600 кг"}],
+    quiz:{q:"Яке серце у синього кита?",c:"З маленький автомобіль",w:["З футбольний м'яч","З кавун","З холодильник"]}},
+  { emoji:"🐙", name:"Восьминіг", cat:"ocean", badge:"СУПЕРМОЗОК", cardClass:"card-ocean",
+    text:"У восьминога три серця й блакитна кров! Два серця качають кров до зябер, а третє — до всього тіла. Він може відкривати банки і вирішувати головоломки.",
+    stats:[{l:"Сердець",v:"3"},{l:"Мізків",v:"9"},{l:"Щупалець",v:"8"}],
+    quiz:{q:"Скільки сердець у восьминога?",c:"3",w:["1","2","4"]}},
+  { emoji:"🦈", name:"Акула", cat:"ocean", badge:"ЖИВА ЛЕГЕНДА", cardClass:"card-ocean",
+    text:"Акули старші за динозаврів! Вони з'явилися 450 мільйонів років тому. За життя акула змінює до 30 000 зубів — нові виростають завжди!",
+    stats:[{l:"Вік виду",v:"450 млн р."},{l:"Зубів за життя",v:"30 000"},{l:"Рядів зубів",v:"до 15"}],
+    quiz:{q:"Скільки зубів змінює акула за життя?",c:"До 30 000",w:["Близько 100","Близько 1 000","Зуби не міняються"]}},
+  { emoji:"🐬", name:"Дельфін", cat:"ocean", badge:"РОЗУМНИК", cardClass:"card-ocean",
+    text:"Дельфіни сплять з одним відкритим оком! Половина мозку відпочиває, а половина не спить — стежить за хижаками і контролює дихання.",
+    stats:[{l:"Швидкість",v:"до 60 км/год"},{l:"Мова",v:"свист + клік"},{l:"Сон",v:"напівмозковий"}],
+    quiz:{q:"Як сплять дельфіни?",c:"З одним відкритим оком",w:["Як люди, закривши обидва ока","Взагалі не сплять","Лежачи на дні"]}},
+  { emoji:"🦑", name:"Гігантський кальмар", cat:"ocean", badge:"МОНСТР ГЛИБИН", cardClass:"card-ocean",
+    text:"Гігантський кальмар має найбільші очі серед усіх тварин — розміром з баскетбольний м'яч! Він живе на глибині понад 1 км і ніколи не бував живим у людини в руках.",
+    stats:[{l:"Довжина",v:"до 13 м"},{l:"Очі",v:"30 см"},{l:"Глибина",v:">1000 м"}],
+    quiz:{q:"Який розмір очей гігантського кальмара?",c:"З баскетбольний м'яч",w:["З виноградину","З яблуко","З теніс. м'яч"]}},
+  { emoji:"🐡", name:"Риба-куля", cat:"ocean", badge:"ОТРУЙНА!", cardClass:"card-ocean",
+    text:"Риба-куля містить отруту тетродотоксин — у 1200 разів сильнішу за ціанід! При небезпеці вона надувається, щоб виглядати більшою. У Японії її їдять як делікатес — але готувати може лише сертифікований кухар.",
+    stats:[{l:"Отрута",v:"тетродотоксин"},{l:"Сильніша за ціанід",v:"в 1200 раз"},{l:"Делікатес",v:"Японія"}],
+    quiz:{q:"Скільки разів отрута риби-кулі сильніша за ціанід?",c:"У 1200 разів",w:["У 10 разів","У 100 разів","У 5 разів"]}},
+  { emoji:"🐠", name:"Риба-клоун", cat:"ocean", badge:"УСІМЕНЯКА", cardClass:"card-ocean",
+    text:"Усі рибки-клоуни народжуються самцями. Якщо ватажок зграї — самиця — помирає, найбільший самець перетворюється на самицю. Це справжня суперздатність!",
+    stats:[{l:"Народжуються",v:"усі самці"},{l:"Симбіоз",v:"з анемоном"},{l:"Розмір",v:"до 11 см"}],
+    quiz:{q:"Ким народжуються рибки-клоуни?",c:"Усі самцями",w:["Усі самицями","Половина на половину","Безстатевими"]}},
+  { emoji:"🦭", name:"Тюлень", cat:"ocean", badge:"ЗАТРИМУВАЧ ДИХАННЯ", cardClass:"card-ocean",
+    text:"Тюлені можуть затримувати подих до 2 годин під водою! Їхня кров містить вдвічі більше гемоглобіну, ніж людська. Під час пірнання їхнє серце б'ється лише 4 рази на хвилину.",
+    stats:[{l:"Під водою",v:"до 2 год"},{l:"Серцебиття",v:"4 уд/хв"},{l:"Глибина",v:"до 500 м"}],
+    quiz:{q:"Як довго тюлень може тримати подих?",c:"До 2 годин",w:["До 5 хвилин","До 20 хвилин","До 10 годин"]}},
+  { emoji:"🦀", name:"Краб-скрипаль", cat:"ocean", badge:"ТАНЦЮРИСТ", cardClass:"card-ocean",
+    text:"Краб-скрипаль має одну кігтю в 10 разів більшу за іншу! Він розмахує нею, щоб привабити самицю — наче грає на скрипці. Чим більша кігтя, тим більше шансів на кохання.",
+    stats:[{l:"Різниця кіготь",v:"у 10 разів"},{l:"Мова",v:"розмахування"},{l:"Ареал",v:"тропіки"}],
+    quiz:{q:"Навіщо краб-скрипаль розмахує великою кіглею?",c:"Щоб привабити самицю",w:["Щоб захиститись","Щоб знайти їжу","Просто звичка"]}},
+  { emoji:"🐢", name:"Морська черепаха", cat:"ocean", badge:"МАНДРІВНИЦЯ", cardClass:"card-ocean",
+    text:"Морські черепахи повертаються на той самий пляж, де народилися, щоб відкласти яйця — навіть через 30 років! Вони навігують за магнітним полем Землі.",
+    stats:[{l:"Живе",v:"до 100 років"},{l:"Повертається",v:"через 30 р."},{l:"Навігація",v:"магн. поле"}],
+    quiz:{q:"Як морська черепаха знаходить рідний пляж?",c:"За магнітним полем Землі",w:["За запахом","За зірками","Випадково"]}},
+
+  // ДЖУНГЛІ (10)
+  { emoji:"🦜", name:"Ара", cat:"jungle", badge:"ГОВОРУН", cardClass:"card-jungle",
+    text:"Попугаї ара живуть до 80 років — довше за багатьох людей! Вони утворюють пари на все життя і можуть вивчити до 1000 слів. Їхній дзьоб настільки потужний, що розколює кокос.",
+    stats:[{l:"Живе",v:"до 80 р."},{l:"Слів",v:"до 1000"},{l:"Розмах крил",v:"1,2 м"}],
+    quiz:{q:"Скільки слів може вивчити папуга ара?",c:"До 1000 слів",w:["Лише 10-20 слів","Не вміє говорити","Близько 50 слів"]}},
+  { emoji:"🐸", name:"Скляна жаба", cat:"jungle", badge:"НЕВИДИМКА", cardClass:"card-jungle",
+    text:"У скляної жаби прозрачне черевце — видно всі органи і серце, що б'ється! Це живий рентгенівський знімок. Живе в тропічних лісах Південної Америки.",
+    stats:[{l:"Розмір",v:"2-3 см"},{l:"Шкіра",v:"прозора"},{l:"Де живе",v:"Амазонія"}],
+    quiz:{q:"Чому скляну жабу так називають?",c:"У неї прозоре черевце",w:["Вона живе в акваріумах","Вона схожа на скло кольором","Вона крихка"]}},
+  { emoji:"🦥", name:"Лінивець", cat:"jungle", badge:"ЧЕМПІОН ЛІНІ", cardClass:"card-jungle",
+    text:"Лінивець рухається так повільно, що на його шерсті виростають водорості і живуть маленькі метелики! Це ціла екосистема на одній тварині.",
+    stats:[{l:"Швидкість",v:"0,24 км/год"},{l:"Сон на добу",v:"до 20 год"},{l:"Мешканців у шерсті",v:"до 900 жуків"}],
+    quiz:{q:"Що росте на шерсті лінивця?",c:"Водорості",w:["Квіти","Гриби","Мох"]}},
+  { emoji:"🦍", name:"Горила", cat:"jungle", badge:"98% ЯК МИ", cardClass:"card-jungle",
+    text:"ДНК горили збігається з людським на 98,3%! Горили вміють сміятися, хмуритися, виражати смуток. Вони бояться води і ніколи не плавають.",
+    stats:[{l:"ДНК з людиною",v:"98.3%"},{l:"Сила хвату",v:"у 6 раз > людини"},{l:"Зріст",v:"до 1,8 м"}],
+    quiz:{q:"На скільки % ДНК горили збігається з людським?",c:"98,3%",w:["50%","75%","99,9%"]}},
+  { emoji:"🐆", name:"Гепард", cat:"jungle", badge:"НАЙШВИДШИЙ", cardClass:"card-jungle",
+    text:"Гепард — найшвидша наземна тварина: розганяється до 120 км/год за 3 секунди! Але після бігу йому потрібно 30 хвилин відпочинку — інакше перегрів.",
+    stats:[{l:"Швидкість",v:"120 км/год"},{l:"Розгін",v:"3 секунди"},{l:"Відпочинок",v:"30 хвилин"}],
+    quiz:{q:"Яка максимальна швидкість гепарда?",c:"120 км/год",w:["80 км/год","50 км/год","200 км/год"]}},
+  { emoji:"🐊", name:"Крокодил", cat:"jungle", badge:"ЖИВИЙ СКАМ'ЯНІЛИЙ", cardClass:"card-jungle",
+    text:"Крокодили майже не змінилися за 200 мільйонів років — вони пережили динозаврів! Хоча виглядають ледачими, вони можуть бігти зі швидкістю 17 км/год.",
+    stats:[{l:"Без змін",v:"200 млн р."},{l:"Швидкість",v:"17 км/год"},{l:"Зубів",v:"до 80"}],
+    quiz:{q:"Скільки мільйонів років крокодили майже не змінилися?",c:"200 мільйонів",w:["10 мільйонів","50 мільйонів","500 мільйонів"]}},
+  { emoji:"🦎", name:"Хамелеон", cat:"jungle", badge:"МАЙСТЕР МАСКУВАННЯ", cardClass:"card-jungle",
+    text:"Хамелеон змінює колір не для маскування, а для спілкування! Червоний — злість, зелений — спокій, темний — страх. Кожне око рухається незалежно — він бачить у двох напрямках одночасно.",
+    stats:[{l:"Очі",v:"незалежні"},{l:"Мова",v:"довша за тіло"},{l:"Колір",v:"настрій"}],
+    quiz:{q:"Навіщо хамелеон змінює колір?",c:"Для спілкування та вираження настрою",w:["Щоб сховатися від ворогів","Від температури","Від голоду"]}},
+  { emoji:"🐒", name:"Капуцин", cat:"jungle", badge:"ЮНИЙ ВЧЕНИЙ", cardClass:"card-jungle",
+    text:"Мавпи-капуцини використовують каміння як інструменти — розбивають горіхи вже 700 років! Вчені знайшли їхні 'майстерні' — місця, де покоління за поколінням обробляють горіхи.",
+    stats:[{l:"Інструменти",v:"700 р. поспіль"},{l:"IQ",v:"дуже високий"},{l:"Пам'ять",v:"7 р. і більше"}],
+    quiz:{q:"Як довго капуцини використовують кам'яні інструменти?",c:"700 років",w:["10 років","50 років","10 000 років"]}},
+  { emoji:"🦋", name:"Морфо", cat:"jungle", badge:"ОПТИЧНА ІЛЮЗІЯ", cardClass:"card-jungle",
+    text:"Крила метелика морфо насправді не мають синього пігменту! Синій колір — це оптична ілюзія: мікроскопічні лусочки заломлюють світло. З іншого кута — крила темно-коричневі.",
+    stats:[{l:"Розмах крил",v:"до 20 см"},{l:"Синій колір",v:"ілюзія"},{l:"Де живе",v:"Амазонія"}],
+    quiz:{q:"Чому крила метелика морфо сині?",c:"Це оптична ілюзія — синього пігменту немає",w:["Є синій пігмент","Вони відбивають небо","Від їжі"]}},
+  { emoji:"🌿", name:"Листовий кузнечик", cat:"jungle", badge:"НЕВИДИМЕЦЬ", cardClass:"card-jungle",
+    text:"Листовий кузнечик виглядає точнісінько як пошкоджений лист — з прожилками, укусами і навіть 'цвіллю'! Навіть хижаки, які знають про його існування, не можуть знайти.",
+    stats:[{l:"Маскування",v:"ідеальне"},{l:"Розмір",v:"до 10 см"},{l:"Ареал",v:"Тропіки"}],
+    quiz:{q:"На що схожий листовий кузнечик?",c:"На пошкоджений лист з прожилками",w:["На камінь","На гілку","На квітку"]}},
+
+  // САВАНА (7)
+  { emoji:"🦁", name:"Лев", cat:"savanna", badge:"ЦАР ЗВІРІВ", cardClass:"card-savanna",
+    text:"Лев — єдина кішка, що живе в групах (прайдах). Полюють в основному левиці, а лев захищає територію. Його рик чутно за 8 кілометрів!",
+    stats:[{l:"Чутно рик",v:"8 км"},{l:"Сон",v:"до 20 год/добу"},{l:"Стрибок",v:"до 11 м"}],
+    quiz:{q:"На якій відстані чутно рик лева?",c:"8 кілометрів",w:["1 кілометр","100 метрів","3 кілометри"]}},
+  { emoji:"🐘", name:"Слон", cat:"savanna", badge:"НАЙМУДРІШИЙ", cardClass:"card-savanna",
+    text:"Слони — єдині тварини, крім людей, що влаштовують похорони! Вони повертаються до кісток померлих родичів, торкаються їх хоботом і стоять поруч у тиші.",
+    stats:[{l:"Пам'ять",v:"на десятки років"},{l:"Вагітність",v:"22 місяці"},{l:"Зубів за життя",v:"6 змін"}],
+    quiz:{q:"Що особливого роблять слони зі своїми померлими?",c:"Влаштовують щось схоже на похорони",w:["Нічого особливого","Їдять їх","Тікають від них"]}},
+  { emoji:"🦒", name:"Жираф", cat:"savanna", badge:"ВЕЛЕТЕНЬ", cardClass:"card-savanna",
+    text:"Жираф спить лише 30 хвилин на добу — рекорд серед ссавців! У нього стільки ж хребців у шиї, як і в людини — 7. Просто кожен хребець дуже довгий.",
+    stats:[{l:"Сон",v:"30 хв/добу"},{l:"Хребців у шиї",v:"7 (як у нас!)"},{l:"Зріст",v:"до 6 м"}],
+    quiz:{q:"Скільки хребців у шиї жирафа?",c:"7 — стільки ж, скільки у людини",w:["25","50","15"]}},
+  { emoji:"🦓", name:"Зебра", cat:"savanna", badge:"УНІКАЛЬНИЙ ШТРИХ", cardClass:"card-savanna",
+    text:"Малюнок смуг у зебри унікальний — як відбитки пальців у людини. Жодні дві зебри не однакові! Смуги також допомагають відлякувати мух — комахи не можуть їх правильно сприйняти.",
+    stats:[{l:"Смуги",v:"унікальні"},{l:"Захист",v:"від мух"},{l:"Швидкість",v:"65 км/год"}],
+    quiz:{q:"Для чого ще служать смуги зебри?",c:"Відлякують мух — комахи губляться",w:["Для тепла","Для краси","Щоб злитися з травою"]}},
+  { emoji:"🦏", name:"Носоріг", cat:"savanna", badge:"БРОНЯ ПРИРОДИ", cardClass:"card-savanna",
+    text:"Ріг носорога зроблений не з кістки, а з кератину — того самого матеріалу, що й наші нігті! Незважаючи на масивний вигляд, носороги можуть бігати зі швидкістю 55 км/год.",
+    stats:[{l:"Ріг",v:"кератин (як нігті)"},{l:"Швидкість",v:"55 км/год"},{l:"Вага",v:"до 2300 кг"}],
+    quiz:{q:"З чого зроблений ріг носорога?",c:"З кератину — як наші нігті",w:["З кістки","З каменю","З хрящів"]}},
+  { emoji:"🐆", name:"Гієна", cat:"savanna", badge:"СМІХ ПРИРОДИ", cardClass:"card-savanna",
+    text:"Плямисті гієни — одні з найрозумніших тварин Африки. Їхній 'сміх' — це мова спілкування, а не веселощі. Вони полюють краще за левів, але леви часто крадуть їхню здобич!",
+    stats:[{l:"IQ",v:"дуже високий"},{l:"Щелепа",v:"найсильніша в Африці"},{l:"Зграя",v:"до 80 особин"}],
+    quiz:{q:"Чому гієни 'сміються'?",c:"Це їхня мова спілкування",w:["Від радості","Від болю","Щоб лякати ворогів"]}},
+  { emoji:"🐓", name:"Страус", cat:"savanna", badge:"РЕКОРДСМЕН", cardClass:"card-savanna",
+    text:"Страус — найшвидший птах на землі (70 км/год) і найбільший птах взагалі. Його очі більші за мозок! Він не ховає голову в пісок — це міф: він просто нахиляється перевернути яйця.",
+    stats:[{l:"Швидкість",v:"70 км/год"},{l:"Яйце",v:"1,5 кг"},{l:"Очі",v:"більші за мозок"}],
+    quiz:{q:"Чи ховає страус голову в пісок?",c:"Ні — це міф, він просто перевертає яйця",w:["Так, від страху","Так, щоб відпочити","Так, щоб сховатися"]}},
+
+  // НЕБО (7)
+  { emoji:"🦅", name:"Орел", cat:"sky", badge:"ЗІРКОЗОР", cardClass:"card-sky",
+    text:"Орел бачить у 8 разів краще за людину! З висоти 1500 метрів він помічає зайця на землі. У орлів два жовтих плями на сітківці — обидва для гострого зору.",
+    stats:[{l:"Зір краще на",v:"800%"},{l:"Розмах крил",v:"до 2,5 м"},{l:"Швидкість піке",v:"до 300 км/год"}],
+    quiz:{q:"У скільки разів орел бачить краще за людину?",c:"У 8 разів",w:["У 2 рази","У 20 разів","Однаково"]}},
+  { emoji:"🦇", name:"Кажан", cat:"sky", badge:"ЕХОЛОКАТОР", cardClass:"card-sky",
+    text:"Кажани — єдині літаючі ссавці. Вони бачать у темряві за допомогою ехолокації: кричать ультразвуком і чують відбиття. Один обід = 1000 комарів за ніч!",
+    stats:[{l:"Комарів за ніч",v:"1000"},{l:"Живе",v:"до 30 р."},{l:"Летить",v:"до 60 км/год"}],
+    quiz:{q:"Скільки комарів з'їдає кажан за ніч?",c:"Близько 1000",w:["10","100","10 000"]}},
+  { emoji:"🦅", name:"Сапсан", cat:"sky", badge:"НАЙШВИДШИЙ", cardClass:"card-sky",
+    text:"Сапсан — найшвидша тварина на планеті! У піке він досягає 389 км/год. Для захисту очей у нього є третя повіка — прозора, що захищає від вітру.",
+    stats:[{l:"Швидкість піке",v:"389 км/год"},{l:"Повік",v:"3"},{l:"Бачить жертву",v:"за 1 км"}],
+    quiz:{q:"Яка максимальна швидкість сапсана?",c:"389 км/год",w:["200 км/год","150 км/год","500 км/год"]}},
+  { emoji:"🦩", name:"Фламінго", cat:"sky", badge:"РОЖЕВА ЗАГАДКА", cardClass:"card-sky",
+    text:"Фламінго народжуються білими! Рожевий колір вони отримують від їжі — мікроводоростей та рачків, що містять каротиноїди. У зоопарку без особливої їжі вони бліднуть.",
+    stats:[{l:"При народженні",v:"білі"},{l:"Колір = їжа",v:"каротиноїди"},{l:"Стоять на 1 нозі",v:"зберігають тепло"}],
+    quiz:{q:"Чому фламінго рожеві?",c:"Через їжу — мікроводорості та рачки",w:["Народжуються такими","Від сонця","Від стресу"]}},
+  { emoji:"🦉", name:"Сова", cat:"sky", badge:"НІЧ-МИСЛИВЕЦЬ", cardClass:"card-sky",
+    text:"Сова не може рухати очима — вони нерухомо зафіксовані в кістках! Замість цього вона повертає голову на 270 градусів. Її слух такий гострий, що вона знаходить мишу під снігом.",
+    stats:[{l:"Поворот голови",v:"270°"},{l:"Очі",v:"нерухомі"},{l:"Слух",v:"чує мишу під снігом"}],
+    quiz:{q:"На скільки градусів сова може повертати голову?",c:"270 градусів",w:["90 градусів","180 градусів","360 градусів"]}},
+  { emoji:"🐦", name:"Колібрі", cat:"sky", badge:"МІНІАТЮРНИЙ ГЕНІЙ", cardClass:"card-sky",
+    text:"Колібрі — єдиний птах, що може летіти назад! Серце б'ється 1200 разів на хвилину. За добу він з'їдає більше власної ваги в нектарі — інакше помре від голоду вночі.",
+    stats:[{l:"Серцебиття",v:"1200 уд/хв"},{l:"Їжа за добу",v:">власна вага"},{l:"Летить назад",v:"єдиний птах"}],
+    quiz:{q:"Яке вміння робить колібрі унікальним птахом?",c:"Може летіти назад",w:["Може зупинятись у повітрі","Може плавати","Може змінювати колір"]}},
+  { emoji:"🦚", name:"Павич", cat:"sky", badge:"КРАСЕНЬ", cardClass:"card-sky",
+    text:"Красивий хвіст є тільки у самців павичів. Коли павич трясе хвостом, він видає нечутний людям звук — інфразвук, який самиці відчувають усім тілом!",
+    stats:[{l:"Довжина хвоста",v:"до 1,5 м"},{l:"Пір'я в хвості",v:"близько 200"},{l:"Звук",v:"інфразвук"}],
+    quiz:{q:"У кого з павичів красивий хвіст?",c:"Тільки у самців",w:["Тільки у самиць","У всіх павичів","У дитинчат"]}},
+
+  // АРКТИКА (6)
+  { emoji:"🐻‍❄️", name:"Білий ведмідь", cat:"arctic", badge:"ПОЛЯРНИК", cardClass:"card-arctic",
+    text:"Біла шерсть білого ведмедя насправді прозора і порожня всередині! Кожна волосина — як трубочка. Шкіра у нього чорна — для кращого поглинання сонця.",
+    stats:[{l:"Шерсть",v:"прозора"},{l:"Шкіра",v:"чорна"},{l:"Ніс",v:"чує за 30 км"}],
+    quiz:{q:"Якого кольору шкіра білого ведмедя?",c:"Чорна",w:["Біла","Рожева","Сіра"]}},
+  { emoji:"🐧", name:"Пінгвін-тато", cat:"arctic", badge:"ТАТО-ГЕРОЙ", cardClass:"card-arctic",
+    text:"Тато-пінгвін тримає яйце на лапах 65 днів без їжі в мороз до -60°C! За цей час він втрачає половину своєї ваги. Пінгвіни — єдині птахи, що ходять прямо, як люди.",
+    stats:[{l:"Без їжі",v:"65 днів"},{l:"Мороз",v:"до -60°C"},{l:"Втрачає ваги",v:"50%"}],
+    quiz:{q:"Скільки днів тато-пінгвін тримає яйце без їжі?",c:"65 днів",w:["7 днів","30 днів","Одразу віддає мамі"]}},
+  { emoji:"🦊", name:"Арктична лисиця", cat:"arctic", badge:"МАЙСТЕР МАСКУВАННЯ", cardClass:"card-arctic",
+    text:"Арктична лисиця змінює колір шуби двічі на рік: взимку — біла, влітку — коричнево-сіра. Вона витримує мороз до -70°C — рекорд серед ссавців!",
+    stats:[{l:"Мороз витримує",v:"до -70°C"},{l:"Змін шуби",v:"2 на рік"},{l:"Слух",v:"чує мишей під снігом"}],
+    quiz:{q:"Який мороз витримує арктична лисиця?",c:"До -70°C",w:["До -10°C","До -30°C","До -100°C"]}},
+  { emoji:"🦭", name:"Нарвал", cat:"arctic", badge:"МОРСЬКИЙ ЄДИНОРІГ", cardClass:"card-arctic",
+    text:"Нарвал — реальний 'морський єдиноріг'! Його ікло — це насправді зуб, що виріс крізь губу і досягає 3 метрів. Ним він відчуває температуру, солоність і тиск води.",
+    stats:[{l:"Довжина ікла",v:"до 3 м"},{l:"Ікло",v:"зуб-сенсор"},{l:"Глибина",v:"до 1500 м"}],
+    quiz:{q:"Навіщо нарвалу ікло?",c:"Відчувати температуру, солоність і тиск",w:["Для бою","Для прориву льоду","Для прикраси"]}},
+  { emoji:"🐋", name:"Косатка", cat:"arctic", badge:"РОЗУМНА ХИЖАЧКА", cardClass:"card-arctic",
+    text:"Косатки навчають своїх дитинчат полювати! Мати кидає напівживу рибу дитині, щоб та вчилася. У кожної зграї є своя унікальна 'мова' — діалект, якого немає в інших зграй.",
+    stats:[{l:"IQ",v:"один з найвищих"},{l:"Діалекти",v:"у кожної зграї"},{l:"Живе",v:"до 90 р. (самиці)"}],
+    quiz:{q:"Що особливого у 'мові' косаток?",c:"Кожна зграя має свій унікальний діалект",w:["Всі говорять однаково","Вони взагалі не спілкуються","Тільки самці говорять"]}},
+  { emoji:"🦆", name:"Снігова гуска", cat:"arctic", badge:"МАНДРІВНИЦЯ", cardClass:"card-arctic",
+    text:"Снігові гуски мігрують на 5000 км двічі на рік! Вони летять зграями у формі 'V' — передній птах розбиває вітер, а решта економить до 70% сил. Потім лідери міняються.",
+    stats:[{l:"Міграція",v:"5000 км"},{l:"Економія сил",v:"70%"},{l:"Форма",v:"клин (V)"}],
+    quiz:{q:"Навіщо птахи летять у формі V?",c:"Задні птахи економлять до 70% сил",w:["Щоб не загубитися","Так красиво","Щоб бачити один одного"]}},
+
+  // КОМАХИ (8)
+  { emoji:"🐝", name:"Бджола", cat:"bugs", badge:"АРХІТЕКТОР", cardClass:"card-bugs",
+    text:"Бджола за своє коротке життя виробляє лише 1/12 чайної ложки меду. Але разом колонія з 60 000 бджіл пролітає відстань до Місяця і назад, щоб зібрати 1 кг меду!",
+    stats:[{l:"Мед за життя",v:"1/12 ч. ложки"},{l:"Крилобіття",v:"200 раз/сек"},{l:"Колонія",v:"60 000 бджіл"}],
+    quiz:{q:"Скільки меду виробляє одна бджола за все своє життя?",c:"1/12 чайної ложки",w:["1 кілограм","1 ложку","1 відро"]}},
+  { emoji:"🦗", name:"Мурашка", cat:"bugs", badge:"СИЛАЧ", cardClass:"card-bugs",
+    text:"Мурашка може підняти вантаж у 50 разів важчий за себе! Якби людина мала таку ж пропорційну силу, вона піднімала б автомобілі. Мурашки існують на Землі 130 мільйонів років.",
+    stats:[{l:"Підіймає",v:"у 50 разів більше себе"},{l:"Існує",v:"130 млн р."},{l:"Без сну",v:"мікросни по 1 хв"}],
+    quiz:{q:"У скільки разів мурашка сильніша за свою вагу?",c:"У 50 разів",w:["У 2 рази","У 10 разів","У 1000 разів"]}},
+  { emoji:"🦟", name:"Метелик-монарх", cat:"bugs", badge:"МАНДРІВНИК", cardClass:"card-bugs",
+    text:"Метелик-монарх мігрує на 4500 км з Канади до Мексики! Жоден окремий метелик не повертається назад — але їхні правнуки знаходять ті самі дерева. Як вони пам'ятають шлях — досі загадка.",
+    stats:[{l:"Міграція",v:"4500 км"},{l:"Повертаються",v:"правнуки"},{l:"Маса",v:"0,5 г"}],
+    quiz:{q:"Хто повертається назад з міграції монарха?",c:"Правнуки — не самі метелики",w:["Ті самі метелики","Їхні діти","Ніхто не повертається"]}},
+  { emoji:"🐛", name:"Богомол", cat:"bugs", badge:"МАЙСТЕР БОЮ", cardClass:"card-bugs",
+    text:"Богомол — єдина комаха, що може повертати голову на 180 градусів! Його реакція блискавична: він ловить здобич за 50-70 мілісекунд. Він чує ультразвук і уникає кажанів у польоті.",
+    stats:[{l:"Поворот голови",v:"180°"},{l:"Реакція",v:"50-70 мс"},{l:"Слух",v:"ультразвук"}],
+    quiz:{q:"Що унікального в голові богомола?",c:"Може повертатися на 180 градусів",w:["Вона дуже велика","Вона невидима","Вона квадратна"]}},
+  { emoji:"🪲", name:"Жук-геркулес", cat:"bugs", badge:"РЕКОРД СИЛИ", cardClass:"card-bugs",
+    text:"Жук-геркулес — найсильніша тварина відносно своєї ваги: тягне вантаж у 850 разів важчий за себе! Його ріг такий великий, що він фактично важить більше за голову.",
+    stats:[{l:"Тягне",v:"у 850 разів більше"},{l:"Довжина",v:"до 17 см"},{l:"Ріг",v:"більший за тіло"}],
+    quiz:{q:"У скільки разів жук-геркулес може тягти більше своєї ваги?",c:"У 850 разів",w:["У 10 разів","У 50 разів","У 2000 разів"]}},
+  { emoji:"🪳", name:"Таргани", cat:"bugs", badge:"НЕВМИРУЩА", cardClass:"card-bugs",
+    text:"Таргани можуть жити без голови до двох тижнів! Їхній мозок знаходиться не тільки в голові, а й у тілі. Вони гинуть лише від спраги — не від голоду.",
+    stats:[{l:"Без голови",v:"2 тижні"},{l:"На Землі",v:"300 млн р."},{l:"Витримує",v:"радіацію в 15 разів > людини"}],
+    quiz:{q:"Чому таргани гинуть без голови, якщо живуть 2 тижні?",c:"Від спраги — не можуть пити",w:["Від голоду","Від самотності","Від холоду"]}},
+  { emoji:"🦋", name:"Метелик", cat:"bugs", badge:"ДИВНИЙ СМАК", cardClass:"card-bugs",
+    text:"Метелики відчувають смак ногами! На їхніх лапках є смакові рецептори — коли вони сідають на квітку, одразу знають, чи є там нектар. Вони також бачать ультрафіолет.",
+    stats:[{l:"Смак",v:"лапками"},{l:"Зір",v:"ультрафіолет"},{l:"Зубів",v:"немає — п'ють через хоботок"}],
+    quiz:{q:"Як метелик відчуває смак їжі?",c:"Лапками",w:["Хоботком","Крилами","Вусиками"]}},
+  { emoji:"🐜", name:"Мурашка-листоріз", cat:"bugs", badge:"ФЕРМЕР", cardClass:"card-bugs",
+    text:"Мурашки-листорізи — єдині комахи, що вирощують власну їжу! Вони ріжуть листя і несуть до мурашника — але не їдять його. Вони вирощують на листі гриби і їдять гриби!",
+    stats:[{l:"Фермерство",v:"50 млн р."},{l:"Несуть",v:"у 50 разів важче себе"},{l:"Їжа",v:"гриби (не листя!)"}],
+    quiz:{q:"Що їдять мурашки-листорізи?",c:"Гриби, що виростають на листі",w:["Саме листя","Нектар","Інших комах"]}},
+
+  // ДИНОЗАВРИ / ВИМЕРЛІ (7)
+  { emoji:"🦕", name:"Диплодок", cat:"dino", badge:"ГІГАНТ", cardClass:"card-dino",
+    text:"Диплодок був завдовжки 27 метрів — як п'ять легкових авто! Але його мозок — розміром з яблуко. Шия і хвіст займали ¾ тіла, а голова була маленькою.",
+    stats:[{l:"Довжина",v:"27 м"},{l:"Мозок",v:"розміром з яблуко"},{l:"Жив",v:"150 млн р. тому"}],
+    quiz:{q:"Яким за розміром був мозок диплодока?",c:"З яблуко",w:["З кавун","З кулак","З горіх"]}},
+  { emoji:"🦖", name:"Тиранозавр", cat:"dino", badge:"ЖАХЛИВИЙ КОРОЛЬ", cardClass:"card-dino",
+    text:"Тиранозавр мав найсильніший укус серед усіх наземних тварин — 57 000 ньютонів! Але його ручки були такими маленькими, що він не міг торкнутися власного рота. Він, мабуть, мав пір'я.",
+    stats:[{l:"Укус",v:"57 000 Н"},{l:"Зуби",v:"до 30 см"},{l:"Ймовірно",v:"мав пір'я"}],
+    quiz:{q:"Що особливого у руках тиранозавра?",c:"Вони були такі маленькі, що він не міг торкнутися рота",w:["Вони були дуже довгі","Їх взагалі не було","Вони були сильнішими за ноги"]}},
+  { emoji:"🦤", name:"Птах Моа", cat:"dino", badge:"ЗАГУБЛЕНИЙ ВЕЛЕТЕНЬ", cardClass:"card-dino",
+    text:"Птах Моа з Нової Зеландії був заввишки 3,6 метри — вище баскетбольного кільця! Він вимер лише 600 років тому через людей. У нього не було крил взагалі — навіть рудиментарних.",
+    stats:[{l:"Зріст",v:"3,6 м"},{l:"Вимер",v:"600 р. тому"},{l:"Крила",v:"відсутні повністю"}],
+    quiz:{q:"Коли вимер птах Моа?",c:"Близько 600 років тому",w:["65 мільйонів р. тому","10 000 р. тому","Ще не вимер"]}},
+  { emoji:"🦣", name:"Мамонт", cat:"dino", badge:"ВОЛОХАТИЙ ГІГАНТ", cardClass:"card-dino",
+    text:"Остання популяція мамонтів жила на острові Врангеля всього 4000 років тому — коли в Єгипті вже будували піраміди! Вчені думають клонувати мамонта до 2028 року.",
+    stats:[{l:"Вимер",v:"4000 р. тому"},{l:"Бивні",v:"до 4 м"},{l:"Клонування",v:"план до 2028"}],
+    quiz:{q:"Коли вимерла остання популяція мамонтів?",c:"4000 років тому — коли будувалися піраміди",w:["65 мільйонів р. тому","100 000 р. тому","500 р. тому"]}},
+  { emoji:"🐟", name:"Целакант", cat:"dino", badge:"ЖИВИЙ СКАМ'ЯНІЛИЙ", cardClass:"card-dino",
+    text:"Целакант вважався вимерлим 65 мільйонів років — і раптом у 1938 році його знайшли живим! Він майже не змінився за 400 мільйонів років. Його плавники схожі на ноги — еволюційний зв'язок риб і наземних тварин.",
+    stats:[{l:"Вважався вимерлим",v:"65 млн р."},{l:"Знайдений",v:"1938 рік"},{l:"Без змін",v:"400 млн р."}],
+    quiz:{q:"Коли знайшли живого целаканта після 65 млн р. 'вимирання'?",c:"У 1938 році",w:["У 2000 році","У 1800 році","У 1066 році"]}},
+  { emoji:"🦅", name:"Терорна птиця", cat:"dino", badge:"МОТОРОШНА", cardClass:"card-dino",
+    text:"'Терорні птиці' жили в Південній Америці 2-5 мільйонів років тому. Зростом 3 метри, вони були головними хижаками континенту! Вони не літали — бігали зі швидкістю 50 км/год.",
+    stats:[{l:"Зріст",v:"3 м"},{l:"Швидкість",v:"50 км/год"},{l:"Жили",v:"2-5 млн р. тому"}],
+    quiz:{q:"Де жили 'терорні птиці'?",c:"У Південній Америці",w:["В Антарктиді","В Азії","В Австралії"]}},
+  { emoji:"🦈", name:"Мегалодон", cat:"dino", badge:"ЖАХ ОКЕАНІВ", cardClass:"card-dino",
+    text:"Мегалодон — найбільша акула, що будь-коли жила. Завдовжки до 20 метрів! Один зуб більший за руку людини. Він вимер близько 3,6 мільйона років тому — ніхто не знає точної причини.",
+    stats:[{l:"Довжина",v:"до 20 м"},{l:"Зуб",v:"більший за руку"},{l:"Вимер",v:"3,6 млн р. тому"}],
+    quiz:{q:"Яка довжина мегалодона?",c:"До 20 метрів",w:["До 5 метрів","До 50 метрів","До 3 метрів"]}},
+];
+
+let currentCat = "all";
+let seenFacts = [];
+let score = 0;
+let currentFact = null;
+let quizOpen = false;
+
+function getPool() {
+  return currentCat === "all" ? facts : facts.filter(f => f.cat === currentCat);
+}
+
+function getNextFact() {
+  const pool = getPool();
+  const poolIndices = pool.map(f => facts.indexOf(f));
+  const unseenInPool = poolIndices.filter(i => !seenFacts.includes(i));
+  if (unseenInPool.length === 0) {
+    seenFacts = seenFacts.filter(i => !poolIndices.includes(i));
+    return getNextFact();
+  }
+  const idx = unseenInPool[Math.floor(Math.random() * unseenInPool.length)];
+  seenFacts.push(idx);
+  return facts[idx];
+}
+
+function renderFact(fact) {
+  currentFact = fact;
+  const card = document.getElementById('factCard');
+  card.className = 'fact-card card-enter ' + fact.cardClass;
+
+  document.getElementById('emoji').textContent = fact.emoji;
+  document.getElementById('animalName').textContent = fact.name;
+  document.getElementById('factText').textContent = fact.text;
+  document.getElementById('badge').textContent = fact.badge;
+
+  const statsRow = document.getElementById('statsRow');
+  statsRow.innerHTML = fact.stats.map(s =>
+    `<div class="stat-chip"><strong>${s.v}</strong>${s.l}</div>`
+  ).join('');
+
+  const pool = getPool();
+  const poolSeen = seenFacts.filter(i => pool.map(f=>facts.indexOf(f)).includes(i));
+  document.getElementById('counter').textContent = `${poolSeen.length} / ${pool.length}`;
+
+  score++;
+  document.getElementById('score').textContent = score;
+
+  // Progress bar (global)
+  const pct = Math.min((seenFacts.length / facts.length) * 100, 100);
+  document.getElementById('progressFill').style.width = pct + '%';
+
+  closeQuiz();
+  card.offsetWidth;
+}
+
+function closeQuiz() {
+  quizOpen = false;
+  document.getElementById('quizPanel').classList.remove('open');
+}
+
+function showQuiz() {
+  if (!currentFact) return;
+  quizOpen = !quizOpen;
+  const panel = document.getElementById('quizPanel');
+  if (!quizOpen) { panel.classList.remove('open'); return; }
+
+  const q = currentFact.quiz;
+  const options = [q.c, ...q.w].sort(() => Math.random() - 0.5);
+
+  document.getElementById('quizQ').textContent = '❓ ' + q.q;
+  document.getElementById('quizResult').style.display = 'none';
+
+  const optsEl = document.getElementById('quizOpts');
+  optsEl.innerHTML = options.map(opt =>
+    `<button class="opt-btn" onclick="checkAnswer(this,${JSON.stringify(opt)},${JSON.stringify(q.c)})">${opt}</button>`
+  ).join('');
+
+  panel.classList.add('open');
+}
+
+function checkAnswer(btn, chosen, correct) {
+  document.querySelectorAll('.opt-btn').forEach(b => b.disabled = true);
+  const resultEl = document.getElementById('quizResult');
+  if (chosen === correct) {
+    btn.classList.add('correct');
+    resultEl.style.cssText = 'display:block;background:rgba(6,214,160,0.15);color:#06d6a0;border-radius:10px;padding:10px;margin-top:14px;text-align:center;font-weight:800;';
+    resultEl.textContent = '🎉 Правильно! Молодець!';
+  } else {
+    btn.classList.add('wrong');
+    document.querySelectorAll('.opt-btn').forEach(b => { if(b.textContent.trim()===correct) b.classList.add('correct'); });
+    resultEl.style.cssText = 'display:block;background:rgba(239,71,111,0.15);color:#ef476f;border-radius:10px;padding:10px;margin-top:14px;text-align:center;font-weight:800;';
+    resultEl.textContent = `❌ Не зовсім! Правильна відповідь: ${correct}`;
+  }
+}
+
+document.querySelectorAll('.cat-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentCat = btn.dataset.cat;
+    renderFact(getNextFact());
+  });
+});
+
+document.getElementById('btnNext').addEventListener('click', () => renderFact(getNextFact()));
+document.getElementById('btnQuiz').addEventListener('click', showQuiz);
+
+renderFact(getNextFact());
+</script>
+</body>
+</html>
